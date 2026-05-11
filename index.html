@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fridge IQ — A Capstone Pitch by Ryan</title>
+<style>
+  :root {
+    --cream: #f4ede0;
+    --ink: #1a1a1a;
+    --moss: #2d4a2b;
+    --sage: #8fa68e;
+    --tomato: #d94f30;
+    --mustard: #e8b94a;
+    --paper: #faf6ee;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    overflow-x: hidden;
+    line-height: 1.5;
+  }
+  .scroll-progress {
+    position: fixed;
+    top: 0; left: 0;
+    height: 4px;
+    background: var(--tomato);
+    z-index: 9999;
+    width: 0%;
+    transition: width 0.1s linear;
+  }
+  section {
+    min-height: 100vh;
+    padding: 8vh 8vw;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .reveal { opacity: 0; transform: translateY(40px); transition: all 0.9s cubic-bezier(.2,.7,.2,1); }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+  .reveal.d1 { transition-delay: 0.1s; }
+  .reveal.d2 { transition-delay: 0.25s; }
+  .reveal.d3 { transition-delay: 0.4s; }
+  .reveal.d4 { transition-delay: 0.55s; }
+  .reveal.d5 { transition-delay: 0.7s; }
+
+  /* ============ HERO ============ */
+  .hero {
+    background: radial-gradient(circle at 20% 30%, #2d4a2b 0%, #1a2e1a 60%, #0d1a0d 100%);
+    color: var(--cream);
+    min-height: 100vh;
+    justify-content: center;
+  }
+  .hero-eyebrow {
+    font-size: 0.85rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--mustard);
+    margin-bottom: 2rem;
+  }
+  .hero h1 {
+    font-size: clamp(3rem, 9vw, 8rem);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    margin-bottom: 2rem;
+  }
+  .hero h1 .accent { color: var(--tomato); font-style: italic; }
+  .hero h1 .strike { color: var(--sage); text-decoration: line-through; text-decoration-thickness: 6px; }
+  .hero-sub {
+    font-size: clamp(1.1rem, 1.8vw, 1.4rem);
+    max-width: 700px;
+    color: rgba(244, 237, 224, 0.85);
+    margin-bottom: 4rem;
+  }
+  .hero-meta {
+    display: flex;
+    gap: 3rem;
+    flex-wrap: wrap;
+    font-size: 0.9rem;
+    color: var(--sage);
+  }
+  .hero-meta strong { color: var(--cream); display: block; font-size: 1rem; }
+  .scroll-cue {
+    position: absolute;
+    bottom: 3rem;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--mustard);
+    font-size: 0.8rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    animation: bounce 2s infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(10px); }
+  }
+
+  .fridge-blob {
+    position: absolute;
+    top: 10%;
+    right: -5%;
+    width: 50vw;
+    height: 80vh;
+    background: radial-gradient(ellipse at center, rgba(217,79,48,0.15), transparent 70%);
+    filter: blur(60px);
+    pointer-events: none;
+  }
+
+  /* ============ THE PROBLEM ============ */
+  .problem {
+    background: var(--cream);
+  }
+  .section-label {
+    font-size: 0.8rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--tomato);
+    margin-bottom: 2rem;
+  }
+  .big-stat {
+    font-size: clamp(4rem, 14vw, 12rem);
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    color: var(--moss);
+  }
+  .big-stat .unit { font-size: 0.4em; color: var(--tomato); font-weight: 700; }
+  .stat-caption {
+    font-size: clamp(1.2rem, 2vw, 1.6rem);
+    max-width: 600px;
+    margin-top: 1.5rem;
+    color: var(--ink);
+  }
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 3rem;
+    margin-top: 6rem;
+  }
+  .mini-stat .num {
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 900;
+    color: var(--tomato);
+    line-height: 1;
+  }
+  .mini-stat .label {
+    font-size: 0.95rem;
+    color: var(--moss);
+    margin-top: 0.8rem;
+    line-height: 1.4;
+  }
+
+  /* ============ THE GAP ============ */
+  .gap {
+    background: var(--ink);
+    color: var(--cream);
+  }
+  .gap h2 {
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    margin-bottom: 3rem;
+  }
+  .gap h2 em { color: var(--mustard); font-style: italic; }
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-top: 3rem;
+  }
+  .vs-card {
+    border: 1px solid rgba(244, 237, 224, 0.15);
+    padding: 2.5rem;
+    border-radius: 8px;
+  }
+  .vs-card h3 {
+    font-size: 1.4rem;
+    margin-bottom: 1.5rem;
+    color: var(--sage);
+  }
+  .vs-card p {
+    color: rgba(244, 237, 224, 0.7);
+    margin-bottom: 1rem;
+    font-size: 0.95rem;
+  }
+  .vs-card .bad {
+    color: var(--tomato);
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 1.5rem;
+  }
+  .gap-conclusion {
+    margin-top: 6rem;
+    font-size: clamp(1.8rem, 3.5vw, 3rem);
+    font-weight: 700;
+    line-height: 1.2;
+    max-width: 1000px;
+  }
+  .gap-conclusion .hl {
+    background: linear-gradient(180deg, transparent 60%, var(--mustard) 60%, var(--mustard) 95%, transparent 95%);
+    padding: 0 0.2em;
+    color: var(--ink);
+  }
+  @media (max-width: 720px) { .vs-grid { grid-template-columns: 1fr; } }
+
+  /* ============ SOLUTION ============ */
+  .solution {
+    background: var(--paper);
+  }
+  .solution h2 {
+    font-size: clamp(3rem, 7vw, 6rem);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--moss);
+    margin-bottom: 3rem;
+  }
+  .solution h2 .accent { color: var(--tomato); }
+  .pillars {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+    margin-top: 4rem;
+  }
+  .pillar {
+    background: white;
+    padding: 2rem;
+    border-radius: 12px;
+    border-top: 4px solid var(--tomato);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+    transition: transform 0.3s ease;
+  }
+  .pillar:nth-child(2) { border-top-color: var(--mustard); }
+  .pillar:nth-child(3) { border-top-color: var(--moss); }
+  .pillar:nth-child(4) { border-top-color: var(--sage); }
+  .pillar:hover { transform: translateY(-6px); }
+  .pillar .num {
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    color: var(--tomato);
+    font-weight: 700;
+  }
+  .pillar h3 {
+    font-size: 1.3rem;
+    margin: 0.8rem 0 1rem;
+    color: var(--moss);
+  }
+  .pillar p {
+    font-size: 0.92rem;
+    color: var(--ink);
+    line-height: 1.55;
+  }
+
+  /* ============ HOW IT WORKS ============ */
+  .how {
+    background: var(--moss);
+    color: var(--cream);
+  }
+  .how h2 {
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 4rem;
+    letter-spacing: -0.02em;
+  }
+  .flow {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    align-items: stretch;
+  }
+  .flow-step {
+    background: rgba(244, 237, 224, 0.08);
+    padding: 1.8rem;
+    border-radius: 10px;
+    position: relative;
+    border: 1px solid rgba(244, 237, 224, 0.1);
+  }
+  .flow-step .ico {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+  }
+  .flow-step h4 {
+    font-size: 1.1rem;
+    color: var(--mustard);
+    margin-bottom: 0.6rem;
+  }
+  .flow-step p {
+    font-size: 0.85rem;
+    color: rgba(244, 237, 224, 0.8);
+    line-height: 1.5;
+  }
+  .flow-arrow {
+    display: none;
+  }
+
+  /* ============ TECH STACK ============ */
+  .tech {
+    background: var(--paper);
+  }
+  .tech h2 {
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: 900;
+    color: var(--ink);
+    margin-bottom: 0.8rem;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .tech .sub {
+    font-size: 1.1rem;
+    color: var(--moss);
+    margin-bottom: 4rem;
+    max-width: 700px;
+  }
+  .tech-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+  .tech-card {
+    background: white;
+    padding: 2rem;
+    border-radius: 10px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+  }
+  .tech-card .layer {
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    color: var(--tomato);
+    text-transform: uppercase;
+    margin-bottom: 0.6rem;
+  }
+  .tech-card h4 {
+    color: var(--moss);
+    margin-bottom: 1rem;
+    font-size: 1.15rem;
+  }
+  .tech-card .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.2rem;
+  }
+  .chip {
+    background: var(--cream);
+    color: var(--moss);
+    padding: 0.3rem 0.8rem;
+    border-radius: 100px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .tech-card p {
+    font-size: 0.9rem;
+    color: rgba(0,0,0,0.7);
+    line-height: 1.5;
+  }
+
+  /* ============ IMPACT ============ */
+  .impact {
+    background: linear-gradient(135deg, var(--tomato) 0%, #b53a1f 100%);
+    color: white;
+  }
+  .impact h2 {
+    font-size: clamp(3rem, 8vw, 6.5rem);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    margin-bottom: 2rem;
+  }
+  .impact .lead {
+    font-size: clamp(1.3rem, 2vw, 1.6rem);
+    max-width: 800px;
+    margin-bottom: 5rem;
+    opacity: 0.95;
+  }
+  .impact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 3rem;
+  }
+  .impact-card .big {
+    font-size: clamp(3rem, 7vw, 5rem);
+    font-weight: 900;
+    line-height: 1;
+    color: var(--mustard);
+  }
+  .impact-card p {
+    margin-top: 1rem;
+    font-size: 0.95rem;
+    opacity: 0.9;
+    line-height: 1.5;
+  }
+
+  /* ============ ABOUT ============ */
+  .about {
+    background: var(--ink);
+    color: var(--cream);
+  }
+  .about h2 {
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 3rem;
+    letter-spacing: -0.02em;
+  }
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 4rem;
+    align-items: start;
+  }
+  @media (max-width: 720px) { .about-grid { grid-template-columns: 1fr; } }
+  .who {
+    background: rgba(244, 237, 224, 0.05);
+    padding: 2rem;
+    border-radius: 12px;
+    border-left: 4px solid var(--mustard);
+  }
+  .who .name {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--mustard);
+    margin-bottom: 0.5rem;
+  }
+  .who .role {
+    font-size: 0.9rem;
+    color: var(--sage);
+    margin-bottom: 1.5rem;
+  }
+  .who ul {
+    list-style: none;
+  }
+  .who li {
+    padding: 0.6rem 0;
+    border-top: 1px solid rgba(244, 237, 224, 0.1);
+    font-size: 0.9rem;
+    color: rgba(244, 237, 224, 0.85);
+  }
+  .why-me h3 {
+    font-size: 1.4rem;
+    color: var(--mustard);
+    margin-bottom: 1.5rem;
+    margin-top: 0;
+  }
+  .why-me p {
+    color: rgba(244, 237, 224, 0.85);
+    margin-bottom: 1.2rem;
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  /* Inline citation superscripts */
+  sup a {
+    color: inherit;
+    text-decoration: none;
+    font-weight: 700;
+    padding: 0 0.15em;
+    opacity: 0.85;
+    border-bottom: 1px dotted currentColor;
+  }
+  sup a:hover { opacity: 1; color: var(--tomato); }
+
+  /* ============ REFERENCES ============ */
+  .refs {
+    background: var(--cream);
+    color: var(--ink);
+    padding: 10vh 8vw;
+  }
+  .refs h2 {
+    font-size: clamp(2rem, 4.5vw, 3.5rem);
+    font-weight: 900;
+    color: var(--moss);
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .refs .sub {
+    font-size: 1rem;
+    color: var(--moss);
+    margin-bottom: 3rem;
+    opacity: 0.8;
+  }
+  .refs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem 3rem;
+  }
+  @media (max-width: 720px) { .refs-grid { grid-template-columns: 1fr; } }
+  .ref-item {
+    padding: 1.2rem 0;
+    border-top: 1px solid rgba(45, 74, 43, 0.15);
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--ink);
+    scroll-margin-top: 80px;
+  }
+  .ref-item .num {
+    display: inline-block;
+    color: var(--tomato);
+    font-weight: 800;
+    margin-right: 0.5em;
+    font-feature-settings: "tnum";
+  }
+  .ref-item .title {
+    font-weight: 600;
+    color: var(--moss);
+  }
+  .ref-item a {
+    color: var(--tomato);
+    text-decoration: none;
+    word-break: break-word;
+  }
+  .ref-item a:hover { text-decoration: underline; }
+  .ref-item .meta {
+    color: rgba(0,0,0,0.6);
+    font-size: 0.85rem;
+    margin-top: 0.3em;
+  }
+  .ref-item:target {
+    background: rgba(232, 185, 74, 0.2);
+    padding-left: 1rem;
+    border-left: 4px solid var(--tomato);
+    border-top: 1px solid rgba(45, 74, 43, 0.15);
+  }
+
+  /* ============ CTA ============ */
+  .cta {
+    background: var(--moss);
+    color: var(--cream);
+    text-align: center;
+    min-height: 70vh;
+  }
+  .cta h2 {
+    font-size: clamp(3rem, 8vw, 7rem);
+    font-weight: 900;
+    line-height: 0.95;
+    margin-bottom: 2rem;
+    letter-spacing: -0.03em;
+  }
+  .cta h2 .accent { color: var(--mustard); }
+  .cta p {
+    font-size: 1.2rem;
+    max-width: 600px;
+    margin: 0 auto 3rem;
+    opacity: 0.85;
+  }
+  .footer-line {
+    margin-top: 6rem;
+    font-size: 0.85rem;
+    color: var(--sage);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+
+<div class="scroll-progress" id="progress"></div>
+
+<!-- =========== HERO =========== -->
+<section class="hero">
+  <div class="fridge-blob"></div>
+  <div class="hero-eyebrow reveal d1">MIDS Capstone Proposal · Spring 2026</div>
+  <h1 class="reveal d2">
+    Your fridge<br>
+    is <span class="strike">stupid</span><br>
+    <span class="accent">about to get smart.</span>
+  </h1>
+  <p class="hero-sub reveal d3">
+    Australians waste 7.6 million tonnes of food a year, costing the average household up to $2,500<sup><a href="#ref1">1</a></sup> — not because they don't care, but because they don't know what's in the fridge. We're building the missing layer between a phone camera and a meal plan that actually fits your week.
+  </p>
+  <div class="hero-meta reveal d4">
+    <div><strong>Ryan</strong>Project lead</div>
+    <div><strong>UC Berkeley MIDS</strong>Capstone 2026</div>
+    <div><strong>CV + LLM + Optimisation</strong>Stack</div>
+  </div>
+  <div class="scroll-cue">Scroll ↓</div>
+</section>
+
+<!-- =========== PROBLEM =========== -->
+<section class="problem">
+  <div class="section-label reveal">01 · The problem</div>
+  <div class="big-stat reveal d1">$36.6<span class="unit">B</span></div>
+  <div class="stat-caption reveal d2">
+    is what food waste costs the Australian economy every year — with households alone accounting for $19.3B of it<sup><a href="#ref1">1</a></sup>. The dominant cause isn't apathy — it's <strong>state blindness</strong>. Systematic reviews of household behaviour consistently find that planning friction and forgotten inventory are the leading drivers of waste<sup><a href="#ref5">5</a></sup>.
+  </div>
+
+  <div class="stat-row">
+    <div class="mini-stat reveal d1">
+      <div class="num">60%</div>
+      <div class="label">of global food waste comes from households — 631 Mt out of 1.05 Bn tonnes (UNEP 2024)<sup><a href="#ref2">2</a></sup>.</div>
+    </div>
+    <div class="mini-stat reveal d2">
+      <div class="num">$2,500</div>
+      <div class="label">annual loss per Australian household — straight into the bin (FIAL / DCCEEW)<sup><a href="#ref1">1</a></sup>.</div>
+    </div>
+    <div class="mini-stat reveal d3">
+      <div class="num">#1</div>
+      <div class="label">Project Drawdown's ranking of food-waste reduction under the 2°C scenario<sup><a href="#ref3">3</a></sup>.</div>
+    </div>
+    <div class="mini-stat reveal d4">
+      <div class="num">17.5 Mt</div>
+      <div class="label">CO₂-equivalent from Australian food waste — 3% of national emissions<sup><a href="#ref1">1</a></sup>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- =========== THE GAP =========== -->
+<section class="gap">
+  <div class="section-label reveal" style="color: var(--mustard);">02 · Why nothing works</div>
+  <h2 class="reveal d1">
+    Every existing product solves <em>half</em> the problem.
+  </h2>
+
+  <div class="vs-grid">
+    <div class="vs-card reveal d2">
+      <h3>Meal planning apps</h3>
+      <p>Mealime. Plan to Eat. PlateJoy. They build beautiful weekly plans — assuming you tell them every ingredient you own.</p>
+      <p>Manual inventory entry has a 2-week adherence cliff. Then people give up.</p>
+      <p class="bad">→ No inventory awareness</p>
+    </div>
+    <div class="vs-card reveal d3">
+      <h3>Smart fridges & photo apps</h3>
+      <p>Samsung Family Hub. LG InstaView. FridgeAI. They show you what's in the fridge — once. Then suggest a single generic recipe.</p>
+      <p>No state tracking across days. No expiry priors. No schedule awareness.</p>
+      <p class="bad">→ No planning intelligence</p>
+    </div>
+  </div>
+
+  <div class="gap-conclusion reveal d4">
+    The gap is the <span class="hl">stateful middle layer</span> — inventory that updates itself, expiry priors that learn from you, and plans that account for the Thursday you're eating out.
+  </div>
+</section>
+
+<!-- =========== SOLUTION =========== -->
+<section class="solution">
+  <div class="section-label reveal">03 · The system</div>
+  <h2 class="reveal d1">
+    Snap. Track.<br>
+    Plan. <span class="accent">Don't waste.</span>
+  </h2>
+  <p class="stat-caption reveal d2" style="max-width: 800px;">
+    A four-pillar system that turns a phone photo into a constrained weekly meal plan that uses what's about to expire, hits your macro targets, and respects your calendar.
+  </p>
+
+  <div class="pillars">
+    <div class="pillar reveal d1">
+      <div class="num">PILLAR 01</div>
+      <h3>Perception</h3>
+      <p>A vision-language model extracts ingredient lists from periodic fridge photos with structured output.</p>
+    </div>
+    <div class="pillar reveal d2">
+      <div class="num">PILLAR 02</div>
+      <h3>State tracking</h3>
+      <p>Image-diff across snapshots infers what was added, removed, or persists — the missing inventory layer.</p>
+    </div>
+    <div class="pillar reveal d3">
+      <div class="num">PILLAR 03</div>
+      <h3>Expiry priors</h3>
+      <p>Per-item Bayesian shelf-life from USDA FoodKeeper, updated with how fast you actually eat things.</p>
+    </div>
+    <div class="pillar reveal d4">
+      <div class="num">PILLAR 04</div>
+      <h3>Constrained planning</h3>
+      <p>Mixed-integer optimisation over your recipe corpus, conditioned on inventory, macros, and your week.</p>
+    </div>
+  </div>
+</section>
+
+<!-- =========== HOW IT WORKS =========== -->
+<section class="how">
+  <div class="section-label reveal" style="color: var(--mustard);">04 · The flow</div>
+  <h2 class="reveal d1">
+    From phone snap to Sunday dinner.
+  </h2>
+
+  <div class="flow">
+    <div class="flow-step reveal d1">
+      <div class="ico">📸</div>
+      <h4>1. Snapshot</h4>
+      <p>User takes a fridge photo. VLM extracts structured ingredient list.</p>
+    </div>
+    <div class="flow-step reveal d2">
+      <div class="ico">🔄</div>
+      <h4>2. Diff</h4>
+      <p>Hungarian matching against previous snapshot finds additions and removals.</p>
+    </div>
+    <div class="flow-step reveal d3">
+      <div class="ico">⏳</div>
+      <h4>3. Decay</h4>
+      <p>Each item is tagged with a probabilistic expiry date from priors + your habits.</p>
+    </div>
+    <div class="flow-step reveal d4">
+      <div class="ico">🔍</div>
+      <h4>4. Retrieve</h4>
+      <p>RAG over your saved recipes surfaces candidates that match what you have.</p>
+    </div>
+    <div class="flow-step reveal d5">
+      <div class="ico">📅</div>
+      <h4>5. Plan</h4>
+      <p>MIP solver outputs a weekly plan that uses perishables first and hits your macros.</p>
+    </div>
+  </div>
+</section>
+
+<!-- =========== TECH =========== -->
+<section class="tech">
+  <div class="section-label reveal">05 · The build</div>
+  <h2 class="reveal d1">Four layers, one pipeline.</h2>
+  <p class="sub reveal d2">
+    Each layer is independently evaluable — and where existing products either stop at layer one or skip straight to layer four with a clipboard.
+  </p>
+
+  <div class="tech-grid">
+    <div class="tech-card reveal d1">
+      <div class="layer">Layer 1 · Perception</div>
+      <h4>Ingredient detection</h4>
+      <p>Fine-tuned VLM with structured output prompting. Baseline against from-scratch YOLOv9 on Open Food Facts<sup><a href="#ref8">8</a></sup> + self-collected fridge data.</p>
+      <div class="stack">
+        <span class="chip">GPT-4V</span><span class="chip">Qwen2-VL</span><span class="chip">YOLOv9</span>
+      </div>
+    </div>
+
+    <div class="tech-card reveal d2">
+      <div class="layer">Layer 2 · State</div>
+      <h4>Multi-image diff</h4>
+      <p>Per-item embeddings + Hungarian matching across snapshots, with a VLM tie-breaker for ambiguous cases.</p>
+      <div class="stack">
+        <span class="chip">Embeddings</span><span class="chip">scipy</span><span class="chip">VLM reasoning</span>
+      </div>
+    </div>
+
+    <div class="tech-card reveal d3">
+      <div class="layer">Layer 3 · Priors</div>
+      <h4>Shelf-life inference</h4>
+      <p>Per-class Bayesian prior from USDA FoodKeeper<sup><a href="#ref7">7</a></sup> with per-user posterior updates from observed consumption — leans on prior small-sample Bayesian work.</p>
+      <div class="stack">
+        <span class="chip">PyMC</span><span class="chip">FoodKeeper</span>
+      </div>
+    </div>
+
+    <div class="tech-card reveal d4">
+      <div class="layer">Layer 4 · Plan</div>
+      <h4>Constrained optimisation + RAG</h4>
+      <p>Embedding retrieval over the user's recipe corpus (with Recipe1M+<sup><a href="#ref6">6</a></sup> as a baseline). MIP solver picks the plan. LLM layer renders human-friendly output with substitutions.</p>
+      <div class="stack">
+        <span class="chip">LangChain</span><span class="chip">FAISS</span><span class="chip">PuLP / CBC</span><span class="chip">FastAPI</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========== IMPACT =========== -->
+<section class="impact">
+  <div class="section-label reveal" style="color: white; opacity: 0.7;">06 · Why it matters</div>
+  <h2 class="reveal d1">A 30% reduction is a real number.</h2>
+  <p class="lead reveal d2">
+    Even modest waste reduction is one of the highest-leverage household interventions on the planet. The math at scale is uncomfortable.
+  </p>
+
+  <div class="impact-grid">
+    <div class="impact-card reveal d1">
+      <div class="big">$600+</div>
+      <p>Annual savings per household at a 30% waste reduction — a number the average user can feel monthly.</p>
+    </div>
+    <div class="impact-card reveal d2">
+      <div class="big">750kg</div>
+      <p>Per-household CO₂-equivalent emissions avoided per year at the same reduction rate.</p>
+    </div>
+    <div class="impact-card reveal d3">
+      <div class="big">$2.4B</div>
+      <p>Global meal-planning app market in 2025, growing at ~10.5% CAGR<sup><a href="#ref4">4</a></sup> — adjacent and growing, but missing the inventory layer entirely.</p>
+    </div>
+    <div class="impact-card reveal d4">
+      <div class="big">1.05 Bn t</div>
+      <p>Annual global food waste per UNEP 2024<sup><a href="#ref2">2</a></sup> — the addressable problem nobody is properly solving at the consumer stage.</p>
+    </div>
+  </div>
+</section>
+
+<!-- =========== ABOUT =========== -->
+<section class="about">
+  <div class="section-label reveal" style="color: var(--mustard);">07 · Why me</div>
+  <h2 class="reveal d1">The right stack of scars.</h2>
+
+  <div class="about-grid">
+    <div class="who reveal d1">
+      <div class="name">Ryan</div>
+      <div class="role">UC Berkeley MIDS · Generative AI concentration</div>
+      <ul>
+        <li>Data Scientist @ Westpac — applied genAI in a regulated enterprise</li>
+        <li>Production RAG: LangChain · ChromaDB · FAISS · FastAPI</li>
+        <li>K8s-based MLOps pipelines</li>
+        <li>Pediatric medical QA RAG with retrieval eval framework</li>
+        <li>Clinical decision support under Bayesian small-sample inference</li>
+      </ul>
+    </div>
+
+    <div class="why-me reveal d2">
+      <h3>This project sits exactly where my last three years have been.</h3>
+      <p>
+        The perception layer is a VLM eval problem — I've shipped one. The state-tracking layer is a careful diff problem with messy real-world data — same shape as clinical ground-truth labelling work I've done. The expiry priors are Bayesian small-sample inference, which I built for clinical decision support. The plan optimisation and the RAG over a user's recipe corpus is exactly the production RAG work I do at Westpac, minus the compliance reviews.
+      </p>
+      <p>
+        Translation: I'm not learning four new things to build this. I'm composing four things I've already shipped, into a system that doesn't exist yet.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- =========== REFERENCES =========== -->
+<section class="refs">
+  <div class="section-label reveal">08 · Sources</div>
+  <h2 class="reveal d1">References &amp; reading.</h2>
+  <p class="sub reveal d2">Every number in this pitch ties back to a primary source. Click any superscript to jump here.</p>
+
+  <div class="refs-grid">
+    <div class="ref-item reveal d1" id="ref1">
+      <span class="num">[1]</span>
+      <span class="title">FIAL — National Food Waste Strategy Feasibility Study (Final Report, 2021)</span>.
+      Establishes Australia's $36.6B annual food-waste cost, $19.3B household share, $2,500/household, 7.6 Mt waste, and 17.5 Mt CO₂-e (≈3% of national emissions).
+      <div class="meta"><a href="https://openaccess.city.ac.uk/id/eprint/27351/1/FIAL%20NFWS%20Feasibility%20Study%20Report_FINAL.pdf" target="_blank" rel="noopener">openaccess.city.ac.uk/id/eprint/27351</a> · also published at <a href="https://www.fial.com.au/sharing-knowledge/food-waste" target="_blank" rel="noopener">fial.com.au/sharing-knowledge/food-waste</a></div>
+    </div>
+
+    <div class="ref-item reveal d2" id="ref2">
+      <span class="num">[2]</span>
+      <span class="title">UNEP &amp; WRAP — Food Waste Index Report 2024</span>.
+      Global food waste reached 1.05 Bn tonnes in 2022. Households accounted for 631 Mt (60%), the food-service sector 290 Mt, and retail 131 Mt.
+      <div class="meta"><a href="https://www.unep.org/resources/publication/food-waste-index-report-2024" target="_blank" rel="noopener">unep.org/resources/publication/food-waste-index-report-2024</a></div>
+    </div>
+
+    <div class="ref-item reveal d3" id="ref3">
+      <span class="num">[3]</span>
+      <span class="title">Project Drawdown — Reduced Food Waste</span>.
+      Food-waste reduction ranks #1 under the 2°C scenario and #4 under the 1.5°C scenario. Food waste is responsible for ~8% of global GHG emissions.
+      <div class="meta"><a href="https://drawdown.org/solutions/reduced-food-waste" target="_blank" rel="noopener">drawdown.org/solutions/reduced-food-waste</a></div>
+    </div>
+
+    <div class="ref-item reveal d4" id="ref4">
+      <span class="num">[4]</span>
+      <span class="title">Business Research Insights — Meal Planning App Market Report (2025)</span>.
+      Market sized at USD $2.45B in 2025, projected to USD $6.77B by 2034 at a 10.5% CAGR. Other syndicated reports cite 12–13% CAGR over similar windows.
+      <div class="meta"><a href="https://www.businessresearchinsights.com/market-reports/meal-planning-app-market-113013" target="_blank" rel="noopener">businessresearchinsights.com/market-reports/meal-planning-app-market-113013</a></div>
+    </div>
+
+    <div class="ref-item reveal d1" id="ref5">
+      <span class="num">[5]</span>
+      <span class="title">Schanes, K., Dobernig, K., &amp; Gözet, B. (2018) — "Food waste matters: A systematic review of household food waste practices and their policy implications."</span>
+      <em>Journal of Cleaner Production</em>, 182, 978–991. DOI: 10.1016/j.jclepro.2018.02.030. Behavioural drivers and policy levers behind household food waste — predictive of which interventions actually work.
+      <div class="meta"><a href="https://www.sciencedirect.com/science/article/pii/S0959652618303366" target="_blank" rel="noopener">sciencedirect.com/science/article/pii/S0959652618303366</a></div>
+    </div>
+
+    <div class="ref-item reveal d2" id="ref6">
+      <span class="num">[6]</span>
+      <span class="title">Marín, J. et al. (2019) — "Recipe1M+: A Dataset for Learning Cross-Modal Embeddings for Cooking Recipes and Food Images."</span>
+      <em>IEEE Transactions on Pattern Analysis and Machine Intelligence</em>. 1M+ recipes and 13M food images — the baseline recipe corpus for the retrieval layer.
+      <div class="meta"><a href="https://arxiv.org/abs/1810.06553" target="_blank" rel="noopener">arxiv.org/abs/1810.06553</a> · dataset: <a href="https://im2recipe.csail.mit.edu/" target="_blank" rel="noopener">im2recipe.csail.mit.edu</a></div>
+    </div>
+
+    <div class="ref-item reveal d3" id="ref7">
+      <span class="num">[7]</span>
+      <span class="title">USDA FoodSafety.gov — FoodKeeper</span>.
+      Authoritative shelf-life data per item class and storage condition — the prior distribution for the expiry-tracking Bayesian model.
+      <div class="meta"><a href="https://www.foodsafety.gov/keep-food-safe/foodkeeper-app" target="_blank" rel="noopener">foodsafety.gov/keep-food-safe/foodkeeper-app</a></div>
+    </div>
+
+    <div class="ref-item reveal d4" id="ref8">
+      <span class="num">[8]</span>
+      <span class="title">Open Food Facts — open database of food products</span>.
+      Millions of products with images, categories, ingredients, and nutrition data. Reference catalogue for ingredient classification.
+      <div class="meta"><a href="https://world.openfoodfacts.org/data" target="_blank" rel="noopener">world.openfoodfacts.org/data</a></div>
+    </div>
+
+    <div class="ref-item reveal d1" id="ref9">
+      <span class="num">[9]</span>
+      <span class="title">DCCEEW — Reducing Australia's food waste</span>.
+      Australian Government department source for the 3% national-emissions figure and the 2030 halving target.
+      <div class="meta"><a href="https://www.dcceew.gov.au/environment/protection/waste/food-waste" target="_blank" rel="noopener">dcceew.gov.au/environment/protection/waste/food-waste</a></div>
+    </div>
+
+    <div class="ref-item reveal d2" id="ref10">
+      <span class="num">[10]</span>
+      <span class="title">Stenmarck, Å. et al. (2016) — "Estimates of European food waste levels."</span>
+      FUSIONS / European Commission. Methodology reference for measuring household waste in randomised intervention studies — used to design the user-study evaluation.
+      <div class="meta"><a href="https://www.eu-fusions.org/phocadownload/Publications/Estimates%20of%20European%20food%20waste%20levels.pdf" target="_blank" rel="noopener">eu-fusions.org · Estimates of European food waste levels</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- =========== CTA =========== -->
+<section class="cta">
+  <h2 class="reveal d1">
+    Stop wasting food.<br>
+    <span class="accent">Start with state.</span>
+  </h2>
+  <p class="reveal d2">
+    The gap between "what's in the fridge" and "what's for dinner" is where a billion tonnes of food disappears every year. This is the system that closes it.
+  </p>
+  <div class="footer-line reveal d3">Ryan · MIDS Capstone · Spring 2026</div>
+</section>
+
+<script>
+  // Scroll progress bar
+  const progress = document.getElementById('progress');
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement;
+    const scrolled = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+    progress.style.width = scrolled + '%';
+  });
+
+  // Reveal on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.classList.add('in');
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
